@@ -7,7 +7,8 @@ description: Operate a TikTok Shop through TK Copilot MCP. Use for customer serv
 
 Help the merchant operate their shop from their own agent. Reuse TK Copilot's
 backend context and workflows; use atomic tools for specific gaps in a task.
-This Skill does not run a background agent or replace the platform's records.
+This Skill does not run a background agent or replace the platform's records;
+unattended work is done by TK Copilot's own cloud AI when the merchant turns it on.
 
 ## Start a task
 
@@ -16,7 +17,7 @@ This Skill does not run a background agent or replace the platform's records.
    A Git repository is optional; do not scaffold one just to answer a question.
 2. First use, no connected shop, a service not turned on, or "upgrade required":
    follow [getting started](references/foundations/getting-started.md).
-   For connection, login or website/Desktop session handoff requests, or if no
+   For connection or login requests, or if no
    `tkcopilot` tools are reachable, follow
    [connection and authentication](references/foundations/connection-and-authentication.md).
    Right after installing this Skill, go straight on to connecting in the same
@@ -52,7 +53,7 @@ A single workflow may use several servers; shared workflows have one owner.
 | Handle returns and refunds | [Returns and refunds](references/order-management/process-returns-and-refunds.md) |
 | Review store sales or explain a decline | [Sales review](references/store-performance/review-sales-performance.md), [sales decline](references/store-performance/investigate-sales-decline.md) |
 | Sign up, connect a shop, turn on services, check plans or pay | [Getting started](references/foundations/getting-started.md) |
-| Connect MCP; use a website/Desktop login for MCP, or sign into Desktop after MCP | [Connection and login handoffs](references/foundations/connection-and-authentication.md) |
+| Connect MCP, log in, or use the same account on the web app | [Connection and login](references/foundations/connection-and-authentication.md) |
 | Add shop rules or product knowledge; decide what to save | [Workspace and data ownership](references/foundations/workspace-and-data-ownership.md) |
 
 ## Rules shared by every workflow
@@ -65,6 +66,10 @@ A single workflow may use several servers; shared workflows have one owner.
   This Skill supplies methods. Neither overrides platform restrictions or backend
   authorization. If instructions conflict or authorization is missing, ask about
   the specific decision; do not invent a second local playbook.
+- **One worker per shop:** with AI Customer Service or AI Affiliate on, TK Copilot's
+  cloud AI is already answering that shop's buyers or creators. Check the switch
+  (`ecom_get_shop`) and the latest messages before you write, so nobody is
+  answered twice.
 - **Least necessary context:** use backend-assembled inbox/work items first.
   Fetch missing details with atomic tools. Inspect live schemas through the host's
   tool discovery; tool names here are lookup hints, not a frozen contract. Hosts
@@ -72,8 +77,8 @@ A single workflow may use several servers; shared workflows have one owner.
   code-execution tool) instead of listing them; look tools up by name there.
   Host prefixes may differ. Do not dump the entire catalog into context.
 - **Explicit parameters:** supply required shop/entity/channel/revision values
-  from actual results. No Desktop session context is assumed. Never guess IDs or
-  bypass missing MCP capabilities with private GraphQL or Desktop credentials.
+  from actual results. No session context is assumed. Never guess IDs or
+  bypass missing MCP capabilities with private GraphQL or web login credentials.
   If the tools are absent from this chat, ask for a new chat; never reach them
   through another host process, a script or stored tokens.
 - **Check before sending the merchant on an errand:** before asking them to get

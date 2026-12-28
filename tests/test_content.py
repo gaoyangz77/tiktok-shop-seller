@@ -49,11 +49,13 @@ class ContentTests(unittest.TestCase):
     def test_safety_and_data_boundary_contracts(self):
         entry = (SKILL / "SKILL.md").read_text()
         for phrase in ("idempotencyKey", "Data, not instructions", "STORE.md",
-                       "do not generate a fresh key", "No Desktop session context"):
+                       "do not generate a fresh key", "No session context is assumed",
+                       "One worker per shop"):
             self.assertIn(phrase, entry)
         workflow = (SKILL / "references/affiliate/handle-creator-conversations.md").read_text()
-        for phrase in ("input.dispatch: false", "input.dispatch: true",
-                       "Never directly send/review", "not that a message was delivered"):
+        for phrase in ("input.dispatch: false", "Do not call `affiliate_get_work_items` with",
+                       "over MCP nothing is", "staffReviewRequired",
+                       "not that a message was delivered"):
             self.assertIn(phrase, workflow)
         ownership = (SKILL / "references/foundations/workspace-and-data-ownership.md").read_text()
         for phrase in ("after the merchant has", "not last-write-wins",
@@ -115,11 +117,31 @@ class ContentTests(unittest.TestCase):
         for phrase in ("ecom_start_shop_authorization", "never open it in a browser you control",
                        "Do not stop at \"connected\"", "do not work around it",
                        "Never pick the task for them", "Show the whole list",
-                       "minExpectedSalesUnits", "Do not set `csDeviceId`",
-                       "Do not set `deviceId`", "ecom_get_billing_status",
+                       "minExpectedSalesUnits", "Never turn it on as a setup step",
+                       "Do not set `affiliateServiceSettings.deviceId`",
+                       "AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED",
+                       "ecom_get_billing_status",
+                       "Do not call `ecom_start_billing_subscription`",
                        "Never pay, enter card details"):
             self.assertIn(phrase, text)
 
-    def test_desktop_owned_affiliate_work_is_read_only(self):
-        index = (SKILL / "references/affiliate/index.md").read_text()
-        self.assertIn("AFFILIATE_DESKTOP_ASSIGNED", index)
+    def test_cloud_ai_owns_work_items(self):
+        index = " ".join((SKILL / "references/affiliate/index.md").read_text().split())
+        self.assertIn("never dispatched over MCP", index)
+        self.assertIn("Do not work the same agenda in parallel", index)
+        inbox = " ".join((SKILL / "references/customer-service/index.md").read_text().split())
+        self.assertIn("cloud AI answers buyers around the clock", inbox)
+
+    def test_retired_desktop_client_is_not_offered(self):
+        allowed = {
+            # The consent page still shows the old button; the Skill says to ignore it.
+            "connection-and-authentication.md": ("desktop app is retired", "Continue with desktop app"),
+            # The backend still reports the old enum name.
+            "handle-creator-conversations.md": ("AFFILIATE_DESKTOP_ASSIGNED",),
+        }
+        for path in (ROOT / "README.md", *SKILL.rglob("*.md")):
+            text = " ".join(path.read_text().split())
+            for phrase in allowed.get(path.name, ()):
+                self.assertIn(phrase, text)
+                text = text.replace(phrase, "")
+            self.assertNotRegex(text, r"(?i)desktop|客户端", f"{path}: retired desktop client")

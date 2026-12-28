@@ -1,12 +1,12 @@
 # TikTok Shop Seller Skill
 
-用你自己的 Agent（WorkBuddy、Codex、Claude Code 等）运营 TikTok Shop，不需要下载
-[TK Copilot](https://www.tkcopilot.com) 客户端。开源的是通用业务工作流；店铺数据、
-后台编排和同步由 TK Copilot 托管的 MCP 服务提供。
+用你自己的 Agent（WorkBuddy、Codex、Claude Code 等）运营 TikTok Shop，不用安装别的软件。
+开源的是通用业务工作流；店铺数据、后台编排和同步由 [TK Copilot](https://www.tkcopilot.com)
+托管的 MCP 服务提供。同一个账号也可以登录 [TK Copilot 网页版](https://app.tkcopilot.com) 使用。
 
 只发布 **Skill**，不是插件、店铺模板或本地运行的后端。不包含 TK Copilot 私有
 Expert、内部运营规则、训练资料或店铺数据。Skill 源码采用 MIT 许可；托管服务的
-账号、权限与收费和 TK Copilot 客户端一致，另行约定。
+账号、权限与收费和 TK Copilot 网页版一致，另行约定。
 
 ## 给卖家的入口
 
@@ -15,7 +15,7 @@ Expert、内部运营规则、训练资料或店铺数据。Skill 源码采用 M
 > 帮我装这个 skill：https://github.com/gaoyangz77/tiktok-shop-seller
 
 接下来 Agent 会自己完成连接：问你是新注册还是已有账号，弹出一次权限请求让你批准，
-然后打开浏览器让你注册或登录 TK Copilot 并点「Allow Agent access」。完成后按提示**新开一个
+然后打开浏览器让你注册或登录 TK Copilot 并点「允许 Agent 访问」（英文页面是「Allow access」）。完成后按提示**新开一个
 聊天**（工具只在新聊天里出现），把 Agent 写好的那段交接话直接粘贴进去即可。全程不需要命令行，
 也不需要自己填设置或自己写提示词。
 
@@ -49,18 +49,22 @@ WorkBuddy 的完整登录与调用流程尚未实测；Codex 已实测。
 详见 [连接与登录](skills/tiktok-shop-seller/references/foundations/connection-and-authentication.md)。
 
 登录后，Agent 会按 [上手流程](skills/tiktok-shop-seller/references/foundations/getting-started.md)
-带你：绑定 TikTok 店铺 → 打开客服 / 达人服务 → 查看订阅 → 做第一件事。
+带你：绑定 TikTok 店铺 → 选第一件要做的事 → 需要时再决定要不要打开 AI 客服、AI 达人。
 
-## 不装客户端能做什么
+## 能做什么
 
-- 能做：查看和回复买家消息、处理退货退款、处理达人消息与工作项、审样品、管理合作与推广计划、
-  发布和修改商品、查库存与 FBT、看经营数据、维护产品知识、绑定店铺、查看订阅并拿到付款链接。
-- 由你下指令时才做：没有客户端时不会 7×24 自动回复买家或自动处理达人；需要你让 Agent 去做。
-  想要无人值守的自动运行，使用 TK Copilot 客户端。
-- 已绑定客户端电脑的店铺：达人工作项由客户端处理，Agent 里只读；直接操作仍可用。
-- 暂不支持：上传产品知识里的图片和视频（需在客户端里完成）。
+- 在你的 Agent 里做：查看和回复买家消息、处理退货退款、回复达人、审样品、管理合作与推广计划、
+  发布和修改商品、查库存与 FBT、看经营数据、维护产品知识、绑定店铺、查看套餐状态。
+  这些由你下指令才做，不需要打开 AI 客服或 AI 达人。
+- 想要无人值守：给店铺打开「AI 客服」或「AI 达人」，TK Copilot 的云端 AI 就会自动回复买家，
+  或自动回复达人、审样品、跟进合作。不需要开着电脑，会消耗套餐里的积分。在网页版的「客服规则」「达人规则」里打开；
+  也可以让 Agent 帮你打开（AI 达人的第一次除外）。
+- 打开「AI 达人」后，待处理的达人事项由云端 AI 处理，你的 Agent 只能查看；你仍然可以让它直接
+  发消息、审样品。
+- 要去网页版做的：付款和升级（「套餐与积分」页）、给产品知识上传图片和视频（「知识库」页）、
+  第一次打开 AI 达人（在「达人规则」页，会请你先确认保护名单）。
 
-Codex 会把较多的 MCP 工具放进按需加载的目录，并在发送、退款、修改、付款、绑店等会改变状态的
+Codex 会把较多的 MCP 工具放进按需加载的目录，并在发送、退款、修改、绑店等会改变状态的
 操作前请你批准，这是正常的安全提示。
 
 ## 工作流架构

@@ -8,10 +8,19 @@ Choose by the buyer's outcome, not by tool namespace.
 - Delivery evidence and correction: [delivery exceptions](../order-management/resolve-delivery-exceptions.md).
 - Return/refund decisions: [returns and refunds](../order-management/process-returns-and-refunds.md).
 
-Conversations are recorded only for shops with the customer-service service on;
-see [turn on services](../foundations/getting-started.md#turn-on-services). Without
-the Desktop app nothing answers buyers automatically, so pending conversations
-wait for the merchant to ask this agent to work them.
+Conversations are recorded for every authorized shop, and this agent can read and
+answer them whether AI Customer Service is on or off. The switch
+(`customerServiceSettings.enabled`, read it with `ecom_get_shop`) decides who
+answers by default:
+
+- **Off:** nothing answers buyers automatically. Pending conversations wait until
+  the merchant asks this agent to work them or replies on the web app.
+- **On:** TK Copilot's cloud AI answers buyers around the clock. Do not work
+  through the inbox in parallel. Help with what the merchant names: a specific
+  conversation, one handed off to a person, or the shop's rules.
+
+To change the switch, see
+[turn on services](../foundations/getting-started.md#turn-on-services).
 
 Read the selected workflow only. Customer service reuses shared order/product tools;
-do not seek Desktop-only, context-locked aliases or inter-agent escalation tools.
+do not look for the cloud AI's own session-bound or escalation tools.

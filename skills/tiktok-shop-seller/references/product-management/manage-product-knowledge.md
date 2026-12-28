@@ -4,7 +4,8 @@ Goal: keep TK Copilot's published Product Knowledge accurate, so creators and
 buyers get the merchant's own facts. Product Knowledge holds what the listing
 does not: how to use the product, approved answers to common questions, and
 creative examples that worked. It is read by the Affiliate workflow when
-explaining products to creators.
+explaining products to creators, and by TK Copilot's cloud AI when it answers
+buyers and creators, so a wrong fact here reaches them directly.
 
 ## Read
 
@@ -26,8 +27,9 @@ explaining products to creators.
    `expectedRevision` to `ecom_set_product_knowledge`. Omit `id` to create a
    record (then `name` is required).
 4. Omitted sections stay unchanged; an empty string clears a section. Keep every
-   `media://…` reference exactly as it is. Images and videos can only be added in
-   the TK Copilot app; this agent cannot upload them.
+   `media://…` reference exactly as it is. This agent cannot upload images or
+   videos; the merchant adds them on the web app (`https://app.tkcopilot.com`),
+   page 知识库 / Knowledge base.
 5. `PRODUCT_KNOWLEDGE_REVISION_STALE` means someone changed the record after your
    read and nothing was written. Re-read, re-apply the merchant's change on top of
    the current text, and write again. Never resend the old payload.

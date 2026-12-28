@@ -24,7 +24,8 @@ Choose the smallest entry point:
 
 1. Select a bounded batch and inspect `ecom_get_conversation_messages` or
    `ecom_cs_get_conversation_details`. Check the latest sender, timestamps,
-   unresolved question, and whether a reply was already sent.
+   unresolved question, and whether a reply was already sent, by a person or by
+   the cloud AI when [AI Customer Service is on](index.md).
 2. Use backend context first. Fetch an order/product only if needed to answer;
    route delivery/refund questions to their shared workflows.
 3. Decide: informational reply, an authorized remedy, a missing fact to ask for,
@@ -35,7 +36,6 @@ Choose the smallest entry point:
 5. Use `ecom_send_customer_service_card` only for a relevant, verified product,
    order or logistics entity. Allowed card categories are PRODUCT_CARD,
    ORDER_CARD and LOGISTICS_CARD; inspect live schema. Supply its own stable key.
-   It does not require a Desktop Agent Session.
 6. Create a conversation using `ecom_create_customer_service_conversation`
    only when needed, after checking an existing conversation and the recipient.
    It also needs a stable key.

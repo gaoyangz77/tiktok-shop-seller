@@ -8,10 +8,10 @@ Goal: make an authorized sample decision from current application and creator ev
    collaboration context, current review status and required revisions.
 3. Verify product/variant and inventory when necessary. Treat product-fit predictions
    as supporting evidence, not automatic eligibility or commercial authorization.
-4. If dispatched, submit the supported review action through
-   [work-item resolution](handle-creator-conversations.md).
-   Otherwise use `affiliate_review_sample_application` for a direct authorized
-   review, supplying current projection/review revisions.
+4. Use `affiliate_review_sample_application` for an authorized review, supplying
+   current projection/review revisions. With AI Affiliate on, the cloud AI reviews
+   samples by the shop's rules; review one here only when the merchant asks for it
+   or it is [left to people](handle-creator-conversations.md).
 5. Inspect the live schema to distinguish platform approval/rejection from a local
    soft rejection that lets an application expire. They have different effects.
    Do not claim a soft rejection was a platform rejection. Supply required reasons

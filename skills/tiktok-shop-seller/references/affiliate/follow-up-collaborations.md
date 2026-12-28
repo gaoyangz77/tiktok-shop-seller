@@ -3,7 +3,7 @@
 Goal: move an existing relationship forward based on actual obligations and recent
 activity, not on a generic follow-up timer.
 
-1. Read backend work items without dispatch and inspect the relationship timeline,
+1. Read backend work items (`dispatch: false`) and inspect the relationship timeline,
    relevant collaboration and sample state.
 2. Determine the next unmet obligation and whether a reply, sample action, product
    explanation or commercial change is actually needed. Check the latest outbound
@@ -11,9 +11,9 @@ activity, not on a generic follow-up timer.
 3. For a missing sample use [delivery exceptions](../order-management/resolve-delivery-exceptions.md).
    For product education use [explain products](explain-products-to-creators.md).
    Neither workflow implies permission to reship or change commission.
-4. Execute a supported work-item action through
-   [creator conversations](handle-creator-conversations.md). For an explicit
-   direct contact, select the verified channel and stable message key.
+4. Act through [creator conversations](handle-creator-conversations.md), with the
+   verified channel and a stable message key. With AI Affiliate on, the cloud AI
+   already sends the routine follow-ups; check the timeline first.
 5. Change collaboration terms or creator contact information only when explicitly
    requested and verified. A suggested email in a message is not authorization to
    silently replace the stored contact route.

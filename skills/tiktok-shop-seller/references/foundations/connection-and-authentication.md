@@ -9,10 +9,9 @@ Read the relevant section:
 - [Add the MCP connection](#add-the-mcp-connection): address and account, connect and log in, new chat
 - [Find and approve tools in the host](#find-and-approve-tools-in-the-host)
 - [Choose a login flow](#choose-a-login-flow)
-  - [Website already signed in](#website-session-to-mcp)
-  - [Desktop already signed in](#desktop-session-to-mcp)
+  - [Existing account](#existing-account)
   - [First-time account registration](#first-time-account-registration)
-  - [Use the website or Desktop after MCP login](#use-website-or-desktop-after-mcp-login)
+  - [Use the web app after MCP login](#use-the-web-app-after-mcp-login)
 - [Session boundaries and recovery](#session-boundaries-and-recovery)
 - [Diagnose connection and access](#diagnose-without-hiding-errors)
 
@@ -61,7 +60,7 @@ mainland China and everywhere else use the same one; do not ask where they are:
 | Production | `https://api.tkcopilot.com/mcp` | `https://app.tkcopilot.com` |
 | Staging | `https://api-stg.tkcopilot.com/mcp` | `https://stg.tkcopilot.com` |
 
-Ask whether the merchant already has a TK Copilot account (website or Desktop)
+Ask whether the merchant already has a TK Copilot account
 or needs a new one; the answer decides what you tell them before login (step 2).
 A failed network probe from the agent is not evidence that the service is
 unreachable: sandboxed agent shells (Codex by default) cannot reach the internet
@@ -86,14 +85,14 @@ the OAuth resource is the MCP URL itself.
 
 Before running anything, tell the merchant in one or two sentences what will
 happen: the host asks permission to connect TK Copilot; then a browser page
-opens where they choose **Allow Agent access**. The page has no account
+opens where they choose **Allow access** (**允许 Agent 访问**). The page has no account
 switcher and may already show an account this browser signed in to earlier, so
 say what to check, based on their answer:
 
 - **New account:** if the page shows any signed-in account, do not choose
-  Allow; sign out on the website, register with their own email, then come
+  Allow; sign out of the web app, register their own account, then come
   back to the page (or let the agent start login again).
-- **Existing account:** check that the email on the page is the account they
+- **Existing account:** check that the account shown on the page is the one they
   mean to use before choosing Allow; if not, sign out and sign in with it.
 
 If they approved the wrong account anyway, log the host out
@@ -177,10 +176,10 @@ prompts for tools that send, refund, edit or pay, and work in one host only.
   through its code-execution tool (search `ALL_TOOLS` by tool name, then call
   the match). Look the tool up by its name, for example `ecom_list_shops`;
   "no tool-search tool" does not mean the MCP tools are missing.
-- Tools that can change state (sending, refunding, editing, starting payment or
-  shop authorization, and `affiliate_get_work_items` because dispatch can begin
-  work) ask the merchant for approval in Codex. Explain what the call will do
-  and let the merchant approve it in the host. Never work around the prompt.
+- Tools that can change state (sending, refunding, editing, starting shop
+  authorization) and `affiliate_get_work_items` (it is not marked read-only) ask
+  the merchant for approval in Codex. Explain what the call will do and let the
+  merchant approve it in the host. Never work around the prompt.
 - If no `tkcopilot` tools are reachable at all, check the connection status in
   the host (`codex mcp list` shows `OAuth` once logged in) before concluding
   that a capability does not exist. Connected but absent in this chat means a
@@ -188,121 +187,80 @@ prompts for tools that send, refund, edit or pay, and work in one host only.
 
 ## Choose a login flow
 
-Within one environment, website, Desktop and MCP use the same TK Copilot account
-and users table. They keep separate sessions and credentials. These flows reuse
-an authenticated website session, or create one using a short-lived, single-use
-Desktop handoff; they do not exchange an MCP token for a website/Desktop token.
+The web app and MCP use the same TK Copilot account within one environment, but keep
+separate sessions and credentials. MCP login reuses the browser's web session, or
+creates one when the merchant signs in on the page; an MCP token is never exchanged
+for a web session.
 
 Confirm the target environment, intended account and browser profile. Do not
 repeat setup if the merchant only wants to use an already-working connection.
 Each environment pairs one sign-in site with one API (see the table above):
 production uses `https://app.tkcopilot.com`, staging uses
 `https://stg.tkcopilot.com`. The consent page always opens on the site of the
-environment being configured; sign in there. Desktop must use the same
-environment as the pending authorization.
+environment being configured; sign in there.
 
-### Website session to MCP
+TK Copilot's desktop app is retired. If the page still offers **Continue with
+desktop app** (**用桌面端继续**), tell the merchant to ignore it and sign in on the
+page; their account is the same one.
+
+### Existing account
 
 1. Start MCP login from the agent host using the command/UI above. It opens a
    fresh TK Copilot authorization request; do not send the merchant to a bare
    `/oauth/mcp/authorize` URL or invent its `request_id`.
-2. Use the browser profile already signed into the intended website account.
-   The page checks that session. If it is missing, sign in on the page with the
-   existing account, or use the Desktop flow below.
+2. Use the browser profile already signed into the intended account. The page
+   checks that session; if there is none, the merchant signs in on the page.
 3. Have the merchant check the displayed account and requesting agent, then
-   choose **Allow Agent access** if intended. An existing website login does not
+   choose **Allow access** if intended. An existing web login does not
    automatically approve MCP access. If the account is wrong, stop and switch
-   the website account through its normal UI, then restart MCP login.
+   the account through the web app's normal UI, then restart MCP login.
 4. The browser returns an authorization code to the agent host. The host exchanges
    it using PKCE and stores its own MCP credentials. Confirm the host reports a
    successful connection; an open consent page alone is not completion.
 
-### Desktop session to MCP
-
-1. Start MCP login from the agent host. If the website is not signed in, choose
-   **Continue with Desktop** on the TK Copilot authorization page.
-2. Allow the browser to open TK Copilot Desktop. The page generates a
-   `tkcopilot://web-session` link carrying the pending authorization return path.
-   Use that generated link; do not construct handoff tickets or call private auth
-   GraphQL operations from the agent.
-3. Desktop uses its existing account to request a single-use website login ticket
-   and opens the website. If Desktop is not signed in, it asks for login first;
-   restart from the agent if the pending authorization expires meanwhile.
-4. The website consumes the ticket, creates its own browser session and returns
-   to the original MCP consent page. Have the merchant confirm the account and
-   choose **Allow Agent access**. Desktop login alone does not grant agent access.
-5. Verify completion in the agent host as in the website flow.
-
-Check that the installed Desktop supports **Continue with Desktop** and its
-deep-link handler. Backend/Web deployment or merged Desktop source does not prove
-the installed client has this feature. If the link is unhandled, opens the wrong
-environment, or never returns, use ordinary website sign-in for MCP; verify an
-appropriate Desktop release before suggesting an update. Do not export Desktop tokens.
-
 ### First-time account registration
 
 1. Start MCP login from the agent host and choose registration on the trusted
-   TK Copilot page if the merchant does not already have an account. Existing
-   Desktop/website users should sign in, not create a second account.
-2. Have the merchant enter their email, choose a password, and complete the
-   displayed captcha/email-verification steps there. The current registration
-   flow is email verification plus a chosen password, not passwordless login and
-   not an emailed temporary password. Respect the displayed resend quota and errors.
-3. Registration establishes a website session for the shared account. The merchant
-   still confirms **Allow Agent access** to finish the separate MCP authorization.
-   They can later use the same account on the website and Desktop, without migration
-   or a second registration. Login does not itself authorize a TikTok Shop; confirm
-   actual shop access separately when needed.
+   TK Copilot page if the merchant does not already have an account. Anyone who
+   already uses TK Copilot should sign in, not create a second account.
+2. Have the merchant register there with an email address or, where the page offers
+   it, a mainland China mobile number: they choose a password and complete the
+   displayed captcha and verification-code steps themselves. Respect the displayed
+   resend limits and errors.
+3. Registration signs them in on the page. The merchant still confirms
+   **Allow access** to finish the separate MCP authorization. Login does not itself
+   authorize a TikTok Shop; confirm actual shop access separately when needed.
 
-### Use website or Desktop after MCP login
+### Use the web app after MCP login
 
-**Website:** open the website for the same environment in the same browser profile
-used for MCP consent. That profile normally already has a website session because
-the merchant signed in there before authorizing MCP. Confirm the displayed account;
-MCP login does not sign every browser/profile into the website.
-
-**Desktop:**
-
-1. Open Desktop's login dialog and choose **Sign in from your browser**
-   / **在浏览器中登录**. Start from Desktop, not from a guessed
-   `/account/desktop-login` URL: Desktop must create a fresh request and local callback.
-2. In the opened browser, use the same profile as the earlier MCP consent. If that
-   website session is still valid, no password entry is needed. Otherwise sign
-   in with the existing account on the website.
-3. Have the merchant verify the account and requesting device, then choose
-   **Allow TK Copilot Desktop** only for the request they just initiated.
-4. The browser returns a one-time code to Desktop's local callback. Desktop verifies
-   the flow and exchanges the code using PKCE for its own session. Confirm that
-   Desktop shows the intended account; the agent's MCP credentials remain separate.
-
-If the installed client lacks browser sign-in, use its supported account login or
-an appropriate released update. No MCP login tool currently grants a website or
-Desktop session directly. If only the MCP token remains valid, it cannot replace
-website authentication in this flow.
+Open the web app for the same environment (production:
+`https://app.tkcopilot.com`) in the browser profile used for MCP consent. That
+profile normally already has a session because the merchant signed in there before
+authorizing MCP; otherwise they sign in with the same account, without a second
+registration. Confirm the displayed account. MCP login does not sign every
+browser or profile into the web app, and no MCP tool grants a web session.
 
 ## Session boundaries and recovery
 
 - Enter email/password/verification codes only in the trusted TK Copilot UI,
   never in agent chat, `STORE.md`, Skill files or configuration. Do not request
-  pasted authorization codes, handoff links, cookies, JWTs or refresh tokens.
+  pasted authorization codes, cookies, JWTs or refresh tokens.
   Let each client store credentials through its normal secure mechanism.
-- A different browser, profile, private window, expired cookie or website logout
-  may require website sign-in again even while MCP still works. Desktop may open
-  the system-default browser/profile instead of the one used by the agent; check
-  the displayed identity and sign in there if necessary. Do not approve the wrong
-  identity or try to recover website access from the agent's credential store.
-- Never mix production and staging accounts, tickets, callbacks or endpoints.
-  An installed production Desktop is not a staging login bridge. Complete staging
-  website login directly if a matching Desktop environment is unavailable.
-- For expired/used tickets, missing callback or incomplete authorization links,
-  restart from the originating client (agent for MCP, Desktop for Desktop login).
+- A different browser, profile, private window, expired cookie or web logout
+  may require signing in on the web app again even while MCP still works. The agent
+  host may open the system-default browser/profile instead of the one the merchant
+  uses; check the displayed identity and sign in there if necessary. Do not approve
+  the wrong identity or try to recover web access from the agent's credential store.
+- Never mix production and staging accounts, callbacks or endpoints.
+- For an expired request, missing callback or incomplete authorization link,
+  restart the login from the agent host.
   Do not reuse a captured link/code, manually exchange it, or repeatedly send email.
 - Browser approval and application switching are merchant steps. A Skill cannot
   bypass host trust, auto-approve consent, or declare the destination logged in
   merely because the browser says approval succeeded. Check destination state.
 - Keep revocation claims scoped: disconnecting an agent's MCP grant is not the
-  same as logging out the website or Desktop, and website logout does not imply
-  all MCP grants were revoked. Use the relevant client's supported account controls.
+  same as logging out of the web app, and web logout does not imply all MCP grants
+  were revoked.
 
 ## Diagnose without hiding errors
 
@@ -333,7 +291,7 @@ website authentication in this flow.
   another TK Copilot account. No send/refund/edit smoke tests without separate
   authorization.
 - Report configuration, OAuth completion, destination account/session and shop
-  access as separate results. For a website/Desktop-login-only request, stop once
+  access as separate results. For a login-only request, stop once
   the requested session is verified; do not start store operations.
 
 Official references:

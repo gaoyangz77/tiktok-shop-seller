@@ -8,13 +8,23 @@ Choose the merchant outcome:
 - Product explanation and creative education: [explain products](explain-products-to-creators.md).
 - Existing relationship or collaboration follow-up: [follow up](follow-up-collaborations.md).
 
-Work items exist only for shops with the Affiliate service on; see
-[turn on services](../foundations/getting-started.md#turn-on-services).
-A shop (or its business developer) bound to a TK Copilot Desktop computer is
-worked by that Desktop: over MCP its items are read-only and report
-`agentEligibilityReason: AFFILIATE_DESKTOP_ASSIGNED`. Direct actions (messages,
-sample reviews, collaboration changes) remain available for any shop.
+Work items are a read-only agenda for this agent: `affiliate_get_work_items` with
+`dispatch: false` shows what is waiting and why. Only TK Copilot's cloud AI takes
+work items; they are never dispatched over MCP. This agent acts through the direct
+tools instead (messages, sample reviews, collaboration changes), which work for
+every authorized shop.
 
-Default to `affiliate_get_work_items` with `dispatch: false` for inspection.
-Dispatch only when beginning authorized work. Shared delivery, stock and product
-workflows remain separate references, not duplicated Affiliate instructions.
+AI Affiliate (`affiliateServiceSettings.enabled`, read it with `ecom_get_shop`)
+decides who works the agenda:
+
+- **Off:** nobody does until the merchant asks this agent or handles it on the web
+  app.
+- **On:** the cloud AI replies to creators, reviews samples and follows up by the
+  shop's rules, except the kinds of work listed in `disabledScopes`, protected
+  creators and creators of a person-only BD. Do not work the same agenda in
+  parallel; act on what the merchant names or what is left to people.
+
+Campaign invitations do not depend on this switch. To change it, see
+[turn on services](../foundations/getting-started.md#turn-on-services). Shared
+delivery, stock and product workflows remain separate references, not duplicated
+Affiliate instructions.

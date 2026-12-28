@@ -1,14 +1,14 @@
 # Getting started
 
-Goal: take a merchant from a fresh install to a first useful task, without the
-TK Copilot Desktop app. Signing in and connecting a shop come first. After that
-the merchant chooses what to work on; services and payment come up only when
-the chosen task needs them.
+Goal: take a merchant from a fresh install to a first useful task in their own
+agent. Signing in and connecting a shop come first. After that
+the merchant chooses what to work on; the unattended AI services and payment come
+up only when the merchant wants them or a tool reports they are needed.
 
 1. [Sign in](#sign-in)
 2. [Connect a TikTok Shop](#connect-a-tiktok-shop)
 3. [Choose what to work on](#choose-what-to-work-on)
-4. [Turn on services](#turn-on-services), only when the chosen task needs one
+4. [Turn on services](#turn-on-services), only when the merchant wants unattended work
 5. [Plans and payment](#plans-and-payment), only when asked or blocked
 
 ## Sign in
@@ -16,8 +16,8 @@ the chosen task needs them.
 Follow [connection and authentication](connection-and-authentication.md): ask
 whether they need a new account, then connect and log in yourself; the merchant
 approves once and acts in the browser.
-New merchants register on the TK Copilot website; existing website or Desktop
-users sign in with the same account. In the new chat, confirm with one
+New merchants register on the page that opens; existing users sign in with the
+account they already use on the web app. In the new chat, confirm with one
 `ecom_list_shops` call and go straight on to connecting a shop if the list is
 empty. If the tools are missing because the merchant stayed in the old chat,
 ask them to open a new one with a
@@ -58,80 +58,92 @@ Needed when `ecom_list_shops` returns no shop, or the merchant wants another one
 Use this after a shop is connected, and whenever the merchant says something
 open-ended such as "下一步", "继续" or "接下来做什么" without a handoff message
 that names the task. Never pick the task for them, and do not steer them to
-turning on a service first.
+turning on a service first: every task below works with the AI services off.
 
-Call `ecom_get_billing_status` once and mention in one line what is already
-allowed and until when (a new account may have a customer-service trial). Then
-ask what they want to do first, offering the common TikTok Shop operations:
+Ask what they want to do first, offering the common TikTok Shop operations:
 
-| Option (merchant's words) | Needs a service turned on | Workflow |
-| --- | --- | --- |
-| 上新商品 | No | [Publish listings](../product-management/publish-listings.md) |
-| 改商品：价格、标题、图片、上下架 | No | [Revise listings](../product-management/revise-listings.md) |
-| 处理被拒或受限的商品 | No | [Resolve listing issues](../product-management/resolve-listing-issues.md) |
-| 看库存、缺货和补货 | No | [Stock and replenishment](../inventory-management/assess-stock-and-replenishment.md) |
-| 回复买家消息、处理投诉和差评 | Customer service | [Customer service](../customer-service/index.md) |
-| 处理退货退款 | No | [Returns and refunds](../order-management/process-returns-and-refunds.md) |
-| 查没发货或没送到的订单和样品 | No | [Delivery exceptions](../order-management/resolve-delivery-exceptions.md) |
-| 回复达人、审批样品申请 | Affiliate | [Affiliate](../affiliate/index.md) |
-| 找达人、发合作邀约 | Affiliate | [Affiliate](../affiliate/index.md) |
-| 看销售表现、查销量下滑原因 | No | [Sales review](../store-performance/review-sales-performance.md) |
-| 整理产品知识（使用说明、问答） | No | [Product Knowledge](../product-management/manage-product-knowledge.md) |
+| Option (merchant's words) | Workflow |
+| --- | --- |
+| 上新商品 | [Publish listings](../product-management/publish-listings.md) |
+| 改商品：价格、标题、图片、上下架 | [Revise listings](../product-management/revise-listings.md) |
+| 处理被拒或受限的商品 | [Resolve listing issues](../product-management/resolve-listing-issues.md) |
+| 看库存、缺货和补货 | [Stock and replenishment](../inventory-management/assess-stock-and-replenishment.md) |
+| 回复买家消息、处理投诉和差评 | [Customer service](../customer-service/index.md) |
+| 处理退货退款 | [Returns and refunds](../order-management/process-returns-and-refunds.md) |
+| 查没发货或没送到的订单和样品 | [Delivery exceptions](../order-management/resolve-delivery-exceptions.md) |
+| 回复达人、审批样品申请 | [Affiliate](../affiliate/index.md) |
+| 找达人、发合作邀约 | [Affiliate](../affiliate/index.md) |
+| 看销售表现、查销量下滑原因 | [Sales review](../store-performance/review-sales-performance.md) |
+| 整理产品知识（使用说明、问答） | [Product Knowledge](../product-management/manage-product-knowledge.md) |
 
 Show the whole list. If the host's choice card holds only a few options, write
 the list as numbered text instead and let the merchant answer with a number or
-in their own words; anything else they name is fine too. When the chosen task
-needs a service that is off, explain that one service and offer to
-[turn it on](#turn-on-services) before starting. "Needs a service" here means
-TK Copilot must be recording that data; check the live result rather than this
-table if a tool reports a missing entitlement.
+in their own words; anything else they name is fine too. If they want buyers or
+creators handled around the clock without asking each time, explain the matching
+service and offer to [turn it on](#turn-on-services). If a tool reports a missing
+entitlement, see [plans and payment](#plans-and-payment).
 
 ## Turn on services
 
-Services are per shop and off until the merchant turns them on. Use
-`ecom_update_shop` with an explicit update mask, and confirm each change with
-the merchant first.
+Two services make TK Copilot's cloud AI work a shop on its own, day and night, with
+no computer or agent running. They are set per shop. Reading and manual work do not
+need them. AI work uses the credits of the merchant's plan.
 
-- **Customer service** (`customerServiceSettings.enabled: true`): TK Copilot
-  starts recording the shop's buyer conversations and syncs TikTok's customer
-  service switch. Reply tools only work for recorded conversations. Do not set
-  `csDeviceId`: it binds the shop to a Desktop computer, which takes the work
-  away from this agent. Without Desktop, nothing replies automatically; the
-  merchant asks this agent to work the inbox.
-- **Affiliate** (`affiliateServiceSettings.enabled: true`): creator relationships,
-  samples and work items are maintained for the shop. Do not set `deviceId` for
-  the same reason. Ask the merchant for the minimum expected sales units a
-  creator must be predicted to reach before a sample is approved, and set
-  `affiliateServiceSettings.decisionThresholds.minExpectedSalesUnits`. TK
-  Copilot never fills this in on its own; the Desktop app suggests `1`.
-- **Inventory** (`wmsSettings.enabled`) only when the merchant uses a connected
-  warehouse service.
+Turning one on starts real messages to real people. Never turn it on as a setup
+step or to make a tool work. Before `ecom_update_shop`, tell the merchant what the
+AI will start doing and that it uses credits, and get a clear yes for the named
+shops. Pass `shopIds` and an `updateMask` that names only the paths below.
 
-Re-read the shop with `ecom_get_shop` after the update and report what is on.
+- **AI Customer Service** (`customerServiceSettings.enabled: true`): the cloud AI
+  answers the shop's buyers automatically. Turning it on also has TikTok assign
+  chats to the shop's owner account. First offer to write the shop's facts and tone
+  (`customerServiceSettings.businessPrompt`) and its refund and return rules
+  (`customerServiceSettings.afterSaleRules`); with no rules the AI hands refund
+  decisions to a person.
+- **AI Affiliate** (`affiliateServiceSettings.enabled: true`): the cloud AI replies
+  to creators, reviews sample applications and follows up on collaborations.
+  - The first time, the merchant turns it on themselves on the web app (达人 →
+    达人规则 / Creators → Creator rules), because that page asks them to confirm the
+    protected-creator list: creators the AI must never contact. Before that the tool
+    refuses with `AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED`; send them to the
+    page and do not retry before they say it is done.
+  - Kinds of work the merchant wants to keep go in
+    `affiliateServiceSettings.disabledScopes`: `SAMPLE_REVIEW`, `CREATOR_REPLY`,
+    `PROACTIVE_FOLLOW_UP`. At least one must stay with the AI.
+  - Ask for the minimum expected sales units a creator must be predicted to reach
+    before a sample is approved, and set
+    `affiliateServiceSettings.decisionThresholds.minExpectedSalesUnits`. It is empty
+    until someone sets it; never choose a number for the merchant.
+- **Warehouse stock** (`wmsSettings.enabled`): only when the merchant uses a
+  connected third-party warehouse system. It needs a plan that includes it.
+
+Do not set `affiliateServiceSettings.deviceId`: it is a leftover field.
+
+Re-read the shop with `ecom_get_shop` after the update and report what is on. While
+a service is on, the cloud AI has that work: this agent helps with what the merchant
+names and does not work the same inbox in parallel. Turning a service off uses the
+same path with `false`; conversations and creator data keep syncing.
 
 ## Plans and payment
 
-Merchants using this Skill have the same subscriptions and trials as Desktop
-users. Call `ecom_get_billing_status` to see, per shop, whether customer
-service, inventory, affiliate and analytics are allowed, why not (`code`), and
-until when (`validUntil`).
+Merchants using this Skill have the same account, plan and credits as on the web
+app. Every account starts on the Free plan, which has a monthly credit allowance;
+there is no separate trial. Unattended AI work and campaign planning use credits;
+this agent's reads and direct actions do not by themselves.
 
-- A tool error "Upgrade required: shop … is not entitled to … (…)" names the
-  shop, product and reason. Read the billing status, explain it, and offer to
-  start payment only if the merchant wants to.
-- Customer service is the paid product. To pay, call
-  `ecom_start_billing_subscription` with `planId`
-  `ECOM_CUSTOMER_SERVICE_UNLIMITED_MONTHLY`, `scopeType: SHOP` and the shop id.
-  Ask whether they pay by card in USD (`provider: STRIPE`, returns
-  `payment.checkoutUrl`) or in CNY (`provider: LAKALA`, returns a QR payload).
-  Leave `successUrl` and `cancelUrl` unset.
-- Give the link or QR to the merchant to complete in their own browser or
-  payment app. Never pay, enter card details, or open the link yourself.
-- `ALREADY_ACTIVE` means nothing to pay. After the merchant says they paid,
-  call `ecom_get_billing_status` again to confirm.
-- `RIVONCLAW_AI_*` plans only power the Desktop app's hosted AI and are not
-  needed here. The account-wide customer-service membership is arranged with
-  TK Copilot directly and cannot be bought through this tool.
+- `ecom_get_billing_status` shows, per shop, whether the plan includes customer
+  service, inventory, affiliate and analytics (`allowed`), and why not (`code`). It
+  does not show remaining credits; those are on the web app.
+- A tool error "Upgrade required: …" names what the current plan does not include.
+  Read the billing status, explain it, and let the merchant decide whether to
+  upgrade.
+- Paying, upgrading, prices and remaining credits are on the web app: sign in at
+  `https://app.tkcopilot.com` with the same account and open 套餐与积分 / Plan &
+  credits. Do not quote prices or credit amounts from memory.
+- Do not call `ecom_start_billing_subscription`: the per-shop customer-service
+  subscription it describes is no longer sold, and the call is refused.
+- Never pay, enter card details, or open a payment page for the merchant. After they
+  say they paid, call `ecom_get_billing_status` again to confirm.
 
 ## After the first task
 
