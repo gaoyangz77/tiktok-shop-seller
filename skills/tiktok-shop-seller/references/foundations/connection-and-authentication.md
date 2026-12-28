@@ -6,7 +6,7 @@ Setup points the merchant's agent at a hosted service; it does not deploy a serv
 Read the relevant section:
 
 - [Install the Skill](#install-the-skill)
-- [Add the MCP connection](#add-the-mcp-connection): choose the line, connect and log in, new chat
+- [Add the MCP connection](#add-the-mcp-connection): address and account, connect and log in, new chat
 - [Find and approve tools in the host](#find-and-approve-tools-in-the-host)
 - [Choose a login flow](#choose-a-login-flow)
   - [Website already signed in](#website-session-to-mcp)
@@ -44,36 +44,40 @@ MCP, configuration files or terminals.
 
 ## Add the MCP connection
 
-The agent does every step itself. The merchant only answers one round of
-questions (line and account), approves the host's permission prompt, and acts in
+The agent does every step itself. The merchant only answers one question
+(new or existing account), approves the host's permission prompt, and acts in
 the browser. Never hand the
 merchant a terminal command or a settings screen to fill in while the agent
 can run the host's own command with approval. Report each result briefly in
 plain words.
 
-### 1. Choose the line
+### 1. Address and account
 
-There is one remote Streamable HTTP endpoint with every tool, on two lines:
+There is one remote Streamable HTTP endpoint with every tool. Merchants in
+mainland China and everywhere else use the same one; do not ask where they are:
 
-| Line | MCP URL | Website / consent |
+| Environment | MCP URL | Sign-in and consent page |
 | --- | --- | --- |
-| Global | `https://api.rivonclaw.com/mcp` | `https://www.tkcopilot.com` |
-| Mainland China | `https://api.tkjiang.cn/mcp` | `https://www.tkjiang.cn` |
-| Staging (global only) | `https://api-stg.rivonclaw.com/mcp` | `https://stg.tkcopilot.com` |
+| Production | `https://api.tkcopilot.com/mcp` | `https://app.tkcopilot.com` |
+| Staging | `https://api-stg.tkcopilot.com/mcp` | `https://stg.tkcopilot.com` |
 
-Ask the merchant whether they are in mainland China without a VPN, or whether
-their browser opens `https://www.tkcopilot.com`. In the same round, ask whether
-they already have a TK Copilot account (website or Desktop) or need a new one;
-the answer decides what you tell them before login (step 2). Use the Mainland China line if
-they are in mainland China or cannot open it; otherwise use Global. A failed
-network probe from the agent is not evidence: sandboxed agent shells (Codex by
-default) cannot reach the internet at all, wherever the merchant is.
+Ask whether the merchant already has a TK Copilot account (website or Desktop)
+or needs a new one; the answer decides what you tell them before login (step 2).
+A failed network probe from the agent is not evidence that the service is
+unreachable: sandboxed agent shells (Codex by default) cannot reach the internet
+at all, wherever the merchant is.
 
-Each line has its own login. A token from one line does not work on the other;
-switching lines means replacing the URL and logging in again. Do not configure
-both lines at once. Older per-area URLs (`/mcp/shop-core`,
-`/mcp/customer-service`, `/mcp/affiliate`) are retired and answer 410 with the
-current URL; replace any configuration that still uses them.
+Retired addresses, to be replaced wherever a configuration still uses them:
+
+- `https://api.rivonclaw.com/mcp`: the former address of the same service. It may
+  still answer, but its login is issued for the production URL above.
+- `https://api.tkjiang.cn/mcp`: the former Mainland China line, now switched off.
+- The per-area URLs `/mcp/shop-core`, `/mcp/customer-service` and
+  `/mcp/affiliate`: they answer 410 with the current URL.
+
+Replacing means removing the old connection, adding the production URL and
+logging in once more (step 2). The TK Copilot account and its shops are
+unchanged; the merchant does not register or connect a shop again.
 
 ### 2. Connect and log in in one step
 
@@ -141,7 +145,7 @@ with a ready-to-paste message in a fenced code block so it copies in one click.
 Write it in the merchant's language, as the merchant speaking, and keep it to
 about six lines:
 
-- the goal and the line in use (for example "国际线路");
+- the goal, and that TK Copilot is connected and logged in;
 - what is already done and confirmed, with the shop name and region when known;
 - what is waiting on the merchant's decision, if anything;
 - the one next step to take;
@@ -153,7 +157,7 @@ personal data and anything from `STORE.md` the new chat can read itself.
 Example after connecting:
 
 ```text
-我用 tiktok-shop-seller 运营 TikTok 店铺，TK Copilot 国际线路已连接并登录（新注册账号）。
+我用 tiktok-shop-seller 运营 TikTok 店铺，TK Copilot 已连接并登录（新注册账号）。
 还没有绑定店铺。下一步：帮我绑定美国站本土店。先用工具核对当前状态再动手。
 ```
 
@@ -191,11 +195,11 @@ Desktop handoff; they do not exchange an MCP token for a website/Desktop token.
 
 Confirm the target environment, intended account and browser profile. Do not
 repeat setup if the merchant only wants to use an already-working connection.
-Each line pairs one website with one API (see the table above): Global uses
-`https://www.tkcopilot.com`, Mainland China uses `https://www.tkjiang.cn`, staging
-uses `https://stg.tkcopilot.com`. The consent page always opens on the website of
-the line being configured; sign in there. Desktop must use the same environment
-as the pending authorization.
+Each environment pairs one sign-in site with one API (see the table above):
+production uses `https://app.tkcopilot.com`, staging uses
+`https://stg.tkcopilot.com`. The consent page always opens on the site of the
+environment being configured; sign in there. Desktop must use the same
+environment as the pending authorization.
 
 ### Website session to MCP
 
@@ -310,12 +314,15 @@ website authentication in this flow.
   `/.well-known/oauth-protected-resource/mcp` on the same host as the MCP URL. After login: let the host refresh
   or log in again.
 - "Protected resource metadata resource mismatch": the configured URL is not
-  one of the `/mcp` URLs in the table (for example a Desktop-only CN host). Fix the URL instead of overriding the resource.
+  one of the `/mcp` URLs in the table (for example the retired
+  `api.rivonclaw.com`). Replace the URL as in [step 1](#1-address-and-account) instead of overriding the resource.
+- 301 to `www.tkcopilot.com`, or an HTML page instead of an MCP answer: the
+  configuration uses the retired `api.tkjiang.cn`. Replace the URL the same way.
 - 403 or "Upgrade required": entitlement, shop authorization or region
   restriction; never treat as an empty shop, empty inbox or zero inventory.
   See [getting started](getting-started.md#plans-and-payment).
 - Configured but tools absent right after a session starts: the tool list loads
-  in the background. On the Mainland China line it can take 10–30 seconds; wait,
+  in the background. On a slow network it can take 10–30 seconds; wait,
   then look the tool up again before changing configuration or logging in again.
 - Still absent: check login state, trust and the host's deferred
   catalogue (above). A Skill reference cannot make an unavailable tool callable.

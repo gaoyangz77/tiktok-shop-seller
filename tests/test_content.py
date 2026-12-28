@@ -75,8 +75,8 @@ class ContentTests(unittest.TestCase):
     def test_single_mcp_endpoint_is_documented(self):
         connection = " ".join(
             (SKILL / "references/foundations/connection-and-authentication.md").read_text().split())
-        self.assertIn("https://api.rivonclaw.com/mcp`", connection)
-        self.assertIn("https://api.tkjiang.cn/mcp`", connection)
+        self.assertIn("| Production | `https://api.tkcopilot.com/mcp`", connection)
+        self.assertIn("do not ask where they are", connection)
         self.assertIn("is not evidence", connection)
         self.assertIn("requesting escalated permissions", connection)
         self.assertIn("Never hand the merchant a terminal command", connection)
@@ -100,6 +100,14 @@ class ContentTests(unittest.TestCase):
                 if retired in text:
                     self.assertEqual(path.name, "connection-and-authentication.md",
                                      f"{path}: retired endpoint {retired}")
+            for retired in ("rivonclaw.com", "tkjiang.cn"):
+                if retired in text:
+                    self.assertEqual(path.name, "connection-and-authentication.md",
+                                     f"{path}: retired address {retired}")
+        for path in (ROOT / "README.md", *SKILL.rglob("*.md")):
+            self.assertNotRegex(path.read_text(),
+                                r"(--url|--scope project tkcopilot|地址) `?https://api\.(rivonclaw|tkjiang)",
+                                f"{path}: install step uses a retired address")
         self.assertFalse((SKILL / "scripts").exists())
 
     def test_getting_started_contracts(self):

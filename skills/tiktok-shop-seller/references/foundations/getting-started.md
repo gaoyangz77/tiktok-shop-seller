@@ -14,8 +14,8 @@ the chosen task needs them.
 ## Sign in
 
 Follow [connection and authentication](connection-and-authentication.md): ask
-which line (Global or Mainland China) and whether they need a new account, then
-connect and log in yourself; the merchant approves once and acts in the browser.
+whether they need a new account, then connect and log in yourself; the merchant
+approves once and acts in the browser.
 New merchants register on the TK Copilot website; existing website or Desktop
 users sign in with the same account. In the new chat, confirm with one
 `ecom_list_shops` call and go straight on to connecting a shop if the list is
@@ -37,9 +37,8 @@ Needed when `ecom_list_shops` returns no shop, or the merchant wants another one
 3. Open the link at once in the merchant's default browser when the host can
    (Codex on macOS: `open '<authorizationUrl>'`, with approval if the sandbox
    blocks it), and also show it as a clickable link in case nothing opened. The
-   link is on the website of the line in use (`www.tkcopilot.com` or
-   `www.tkjiang.cn`), works once, and must be opened within about five minutes;
-   the TikTok sign-in that follows must finish within about ten minutes of the
+   link is on a `tkcopilot.com` page, works once, and must be opened within
+   about five minutes; the TikTok sign-in that follows must finish within about ten minutes of the
    link being created. Tell the merchant to sign in to TikTok Shop on that page
    and approve now. Only the merchant's own browser may open it: never open it
    in a browser you control (computer use, browser automation) and never ask
@@ -125,8 +124,6 @@ until when (`validUntil`).
   `ECOM_CUSTOMER_SERVICE_UNLIMITED_MONTHLY`, `scopeType: SHOP` and the shop id.
   Ask whether they pay by card in USD (`provider: STRIPE`, returns
   `payment.checkoutUrl`) or in CNY (`provider: LAKALA`, returns a QR payload).
-  On the Mainland China line prefer LAKALA: after a Stripe payment the browser
-  returns to a page on the global website, which may not open there.
   Leave `successUrl` and `cancelUrl` unset.
 - Give the link or QR to the merchant to complete in their own browser or
   payment app. Never pay, enter card details, or open the link yourself.

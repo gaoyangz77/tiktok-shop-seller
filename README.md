@@ -14,7 +14,7 @@ Expert、内部运营规则、训练资料或店铺数据。Skill 源码采用 M
 
 > 帮我装这个 skill：https://github.com/gaoyangz77/tiktok-shop-seller
 
-接下来 Agent 会自己完成连接：问你是否在中国大陆、是新注册还是已有账号，弹出一次权限请求让你批准，
+接下来 Agent 会自己完成连接：问你是新注册还是已有账号，弹出一次权限请求让你批准，
 然后打开浏览器让你注册或登录 TK Copilot 并点「Allow Agent access」。完成后按提示**新开一个
 聊天**（工具只在新聊天里出现），把 Agent 写好的那段交接话直接粘贴进去即可。全程不需要命令行，
 也不需要自己填设置或自己写提示词。
@@ -30,24 +30,21 @@ Expert、内部运营规则、训练资料或店铺数据。Skill 源码采用 M
 Skill 就是一个文件夹：`skills/tiktok-shop-seller`（也可从 Releases 下载压缩包）。
 不需要 Python，也不需要运行任何脚本。
 
-两条线路，选一条即可（每条线路单独登录）：
-
-| 线路 | MCP 地址 | 官网 |
-| --- | --- | --- |
-| 国际 | `https://api.rivonclaw.com/mcp` | `https://www.tkcopilot.com` |
-| 中国大陆 | `https://api.tkjiang.cn/mcp` | `https://www.tkjiang.cn` |
-
-下表以国际线路为例，中国大陆把地址换成 `https://api.tkjiang.cn/mcp`：
+MCP 地址只有一个，中国大陆和海外通用：`https://api.tkcopilot.com/mcp`
 
 | 宿主 | 安装 Skill | 添加 MCP 并登录 |
 | --- | --- | --- |
-| WorkBuddy | Skills 界面导入文件夹或压缩包 | 设置 → MCP 添加远程 HTTP 服务 `tkcopilot`，地址 `https://api.rivonclaw.com/mcp`，在该界面完成授权 |
-| Codex | 放到 `<工作目录>/.agents/skills/tiktok-shop-seller` | `codex mcp add tkcopilot --url https://api.rivonclaw.com/mcp`（会直接拉起浏览器登录；已添加但未登录时用 `codex mcp login tkcopilot --scopes mcp:shop`） |
-| Claude Code | 放到 `<工作目录>/.claude/skills/tiktok-shop-seller` | `claude mcp add --transport http --scope project tkcopilot https://api.rivonclaw.com/mcp`，在 Claude Code 里用 `/mcp` 登录 |
+| WorkBuddy | Skills 界面导入文件夹或压缩包 | 设置 → MCP 添加远程 HTTP 服务 `tkcopilot`，地址 `https://api.tkcopilot.com/mcp`，在该界面完成授权 |
+| Codex | 放到 `<工作目录>/.agents/skills/tiktok-shop-seller` | `codex mcp add tkcopilot --url https://api.tkcopilot.com/mcp`（会直接拉起浏览器登录；已添加但未登录时用 `codex mcp login tkcopilot --scopes mcp:shop`） |
+| Claude Code | 放到 `<工作目录>/.claude/skills/tiktok-shop-seller` | `claude mcp add --transport http --scope project tkcopilot https://api.tkcopilot.com/mcp`，在 Claude Code 里用 `/mcp` 登录 |
 
-每条线路只需要这一条 MCP 连接，登录一次即可使用全部工具；新加的连接要重新开会话才会出现。
-中国大陆线路跨境较慢，新会话开始后工具可能要 10–30 秒才加载完成，稍等再用即可。旧的 `/mcp/shop-core`、
-`/mcp/customer-service`、`/mcp/affiliate` 地址已停用，请改成上面的地址。
+只需要这一条 MCP 连接，登录一次即可使用全部工具；新加的连接要重新开会话才会出现。
+网络较慢时，新会话开始后工具可能要 10–30 秒才加载完成，稍等再用即可。
+
+以前装过的请换地址：`https://api.rivonclaw.com/mcp`、`https://api.tkjiang.cn/mcp`（原中国大陆线路）和
+`/mcp/shop-core`、`/mcp/customer-service`、`/mcp/affiliate` 都不再使用。删掉旧连接，用上面的地址重新添加并登录一次
+（Codex 先运行 `codex mcp remove tkcopilot`）。账号和店铺不变。
+
 WorkBuddy 的完整登录与调用流程尚未实测；Codex 已实测。
 详见 [连接与登录](skills/tiktok-shop-seller/references/foundations/connection-and-authentication.md)。
 
