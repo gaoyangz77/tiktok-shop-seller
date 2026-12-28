@@ -199,10 +199,6 @@ production uses `https://app.tkcopilot.com`, staging uses
 `https://stg.tkcopilot.com`. The consent page always opens on the site of the
 environment being configured; sign in there.
 
-TK Copilot's desktop app is retired. If the page still offers **Continue with
-desktop app** (**用桌面端继续**), tell the merchant to ignore it and sign in on the
-page; their account is the same one.
-
 ### Existing account
 
 1. Start MCP login from the agent host using the command/UI above. It opens a

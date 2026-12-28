@@ -134,8 +134,6 @@ class ContentTests(unittest.TestCase):
 
     def test_retired_desktop_client_is_not_offered(self):
         allowed = {
-            # The consent page still shows the old button; the Skill says to ignore it.
-            "connection-and-authentication.md": ("desktop app is retired", "Continue with desktop app"),
             # The backend still reports the old enum name.
             "handle-creator-conversations.md": ("AFFILIATE_DESKTOP_ASSIGNED",),
         }
@@ -144,4 +142,4 @@ class ContentTests(unittest.TestCase):
             for phrase in allowed.get(path.name, ()):
                 self.assertIn(phrase, text)
                 text = text.replace(phrase, "")
-            self.assertNotRegex(text, r"(?i)desktop|客户端", f"{path}: retired desktop client")
+            self.assertNotRegex(text, r"(?i)desktop|桌面端|客户端", f"{path}: retired desktop client")
