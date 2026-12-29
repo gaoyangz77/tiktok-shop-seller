@@ -131,17 +131,21 @@ app. Every account starts on the Free plan, which has a monthly credit allowance
 there is no separate trial. Unattended AI work and campaign planning use credits;
 this agent's reads and direct actions do not by themselves.
 
-- `ecom_get_billing_status` shows, per shop, whether the plan includes customer
-  service, inventory, affiliate and analytics (`allowed`), and why not (`code`). It
-  does not show remaining credits; those are on the web app.
+- `ecom_get_billing_status` shows the account's plan and credits. One plan and one
+  credit allowance cover the whole account and every connected shop; nothing is sold
+  per shop. `plan` has the level (`COPILOT_FREE` is the Free plan), its `features` and
+  `validUntil`. `credits` has this month's allowance, used and remaining credits, and
+  `periodEnd`, when the allowance resets. `pausedFeatures` lists features that are
+  switched on but not in the plan, so they do not run.
+- At zero credits the cloud AI stops until `periodEnd` or an upgrade. Tell the
+  merchant if a service they rely on is affected.
 - A tool error "Upgrade required: …" names what the current plan does not include.
   Read the billing status, explain it, and let the merchant decide whether to
   upgrade.
-- Paying, upgrading, prices and remaining credits are on the web app: sign in at
-  `https://app.tkcopilot.com` with the same account and open 套餐与积分 / Plan &
-  credits. Do not quote prices or credit amounts from memory.
-- Do not call `ecom_start_billing_subscription`: the per-shop customer-service
-  subscription it describes is no longer sold, and the call is refused.
+- No tool can buy, renew or upgrade a plan. The account owner does it on the web app:
+  sign in with the same account and open 套餐与积分 / Plan & credits at
+  `https://app.tkcopilot.com/account/billing`. Prices are there too; do not quote
+  prices or credit amounts from memory.
 - Never pay, enter card details, or open a payment page for the merchant. After they
   say they paid, call `ecom_get_billing_status` again to confirm.
 

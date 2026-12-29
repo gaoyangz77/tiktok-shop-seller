@@ -121,9 +121,10 @@ class ContentTests(unittest.TestCase):
                        "Do not set `affiliateServiceSettings.deviceId`",
                        "AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED",
                        "ecom_get_billing_status",
-                       "Do not call `ecom_start_billing_subscription`",
+                       "No tool can buy, renew or upgrade a plan",
                        "Never pay, enter card details"):
             self.assertIn(phrase, text)
+        self.assertNotIn("ecom_start_billing_subscription", text)
 
     def test_cloud_ai_owns_work_items(self):
         index = " ".join((SKILL / "references/affiliate/index.md").read_text().split())
